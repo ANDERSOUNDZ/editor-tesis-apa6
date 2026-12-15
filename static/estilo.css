@@ -1,0 +1,40 @@
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; font: 14px system-ui, sans-serif; background: #e8eaed; color: #1f2328; }
+header { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 12px; background: #fff; border-bottom: 1px solid #ccc; }
+.hueco { flex: 1; }
+#estado { color: #666; font-size: 12px; }
+button, select, input, textarea { font: inherit; padding: 4px 8px; border: 1px solid #bbb; border-radius: 4px; background: #fff; }
+button { cursor: pointer; }
+button.principal { background: #1a5fb4; border-color: #1a5fb4; color: #fff; }
+main { flex: 1; display: flex; min-height: 0; }
+#lienzo { flex: 1; overflow: auto; padding: 24px; }
+#editor {
+  width: 21.59cm; min-height: 27.94cm; margin: 0 auto; padding: 2.54cm; background: #fff; box-shadow: 0 1px 6px #0003;
+  font: 12pt/2 "Times New Roman", serif; outline: none;
+}
+#editor p, #editor div, #editor h1, #editor h2, #editor h3, #editor h4, #editor h5, #editor blockquote { margin: 0; font-size: 12pt; }
+#editor p, #editor > div { text-indent: 1.27cm; }
+#editor h1 { text-align: center; }
+#editor h3, #editor h4, #editor h5 { padding-left: 1.27cm; }
+#editor h4 { font-style: italic; }
+#editor h5 { font-weight: normal; font-style: italic; }
+#editor blockquote { padding-left: 1.27cm; text-indent: 0; }
+#editor .centro { text-align: center; text-indent: 0; }
+#editor .salto { border-top: 1px dashed #999; margin-top: 1em; }
+aside { width: 340px; overflow: auto; background: #f6f7f9; border-left: 1px solid #ccc; padding: 10px; }
+summary { font-weight: 600; cursor: pointer; margin: 8px 0; }
+form { display: grid; gap: 4px; margin-bottom: 8px; }
+label { display: block; margin: 4px 0; }
+ul { padding-left: 0; list-style: none; }
+#editor ul, #editor ol { margin: 0; padding-left: 2.54cm; list-style: revert; }
+aside li { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 6px; margin-bottom: 6px; overflow-wrap: anywhere; }
+aside li button { font-size: 12px; margin: 4px 4px 0 0; }
+.nota { color: #666; font-size: 12px; }
+.cifra { font-size: 24px; font-weight: 700; }
+aside li.hallazgo { cursor: pointer; border-left: 4px solid #e5a50a; }
+aside li.hallazgo.sin_atribuir, aside li.hallazgo.faltan_comillas { border-left-color: #c01c28; }
+aside li.hallazgo.correcta { border-left-color: #26a269; }
+::highlight(parafrasis) { background: #cfe0ff; }
+::highlight(mal) { background: #ffc9c9; }
+::highlight(revisar) { background: #ffe8a3; }
+::highlight(bien) { background: #c8f0d2; }

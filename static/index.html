@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor de tesis APA 6</title>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header>
+  <select id="estilo" title="Estilo del párrafo">
+    <option value="p">Párrafo</option>
+    <option value="h1">Título 1</option>
+    <option value="h2">Título 2</option>
+    <option value="h3">Título 3</option>
+    <option value="h4">Título 4</option>
+    <option value="h5">Título 5</option>
+    <option value="cita">Cita en bloque (40+ palabras)</option>
+    <option value="centro">Centrado (portada)</option>
+  </select>
+  <button data-cmd="bold" title="Negrita (Ctrl+B)"><b>N</b></button>
+  <button data-cmd="italic" title="Cursiva (Ctrl+I)"><i>K</i></button>
+  <button data-cmd="underline" title="Subrayado (Ctrl+U)"><u>S</u></button>
+  <button data-cmd="insertUnorderedList">• Lista</button>
+  <button data-cmd="insertOrderedList">1. Lista</button>
+  <button id="salto">Salto de página</button>
+  <span class="hueco"></span>
+  <span id="estado"></span>
+  <button id="plantilla">Plantilla de tesis</button>
+  <button id="exportar">Exportar Word</button>
+  <button id="revisar" class="principal">Revisar</button>
+</header>
+<main>
+  <div id="lienzo"><div id="editor" contenteditable="true" spellcheck="true"></div></div>
+  <aside>
+    <details open>
+      <summary>Referencias</summary>
+      <form id="formRef">
+        <select name="tipo">
+          <option value="libro">Libro</option>
+          <option value="articulo">Artículo de revista</option>
+          <option value="web">Página web</option>
+          <option value="tesis">Tesis</option>
+        </select>
+        <textarea name="autores" rows="2" placeholder="Autores, uno por línea:&#10;García López, M."></textarea>
+        <input name="anio" placeholder="Año (o s.f.)">
+        <input name="titulo" placeholder="Título" required>
+        <input name="fuente" placeholder="Editorial / Revista / Sitio / Universidad">
+        <input name="lugar" placeholder="Ciudad (libro) o grado (tesis)">
+        <input name="volumen" placeholder="Volumen(número), p. ej. 12(3)">
+        <input name="paginas" placeholder="Páginas del artículo, p. ej. 45-60">
+        <input name="url" placeholder="DOI o URL">
+        <button>Añadir referencia</button>
+      </form>
+      <label>Unir autores con
+        <select id="conector"><option>&amp;</option><option>y</option></select>
+      </label>
+      <label>Página para citar <input id="pagina" size="5" placeholder="23"></label>
+      <ul id="refs"></ul>
+    </details>
+    <details open>
+      <summary>Fuentes para comparar</summary>
+      <p class="nota">Carga los PDF, Word o TXT que consultaste.</p>
+      <input type="file" id="archivos" multiple accept=".pdf,.docx,.txt,.md">
+      <ul id="fuentes"></ul>
+    </details>
+    <details open>
+      <summary>Revisión</summary>
+      <label>Paráfrasis: sensibilidad
+        <select id="umbral">
+          <option value="0.82">Baja (solo muy parecidas)</option>
+          <option value="0.72" selected>Media</option>
+          <option value="0.64">Alta (más falsas alarmas)</option>
+        </select>
+      </label>
+      <button id="guardarInforme" disabled>Guardar informe</button>
+      <div id="informe"><p class="nota">Pulsa «Revisar».</p></div>
+    </details>
+  </aside>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
