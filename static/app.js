@@ -357,7 +357,7 @@ $('#revisar').onclick = async () => {
   informe.append(crear('h3', 'Paráfrasis y traducciones'));
   const par = res.parafrasis;
   if (!par.disponible) {
-    informe.append(crear('p', 'No instalada: esta revisión NO ha buscado paráfrasis. Ejecuta instalar_parafrasis.bat.', 'nota'));
+    informe.append(crear('p', 'No instalada: esta revisión NO ha buscado paráfrasis. Cierra el programa y vuelve a abrir iniciar.bat con internet.', 'nota'));
   } else if (!par.hallazgos.length) {
     informe.append(crear('p', 'Ninguna oración se parece en significado a tus fuentes.'));
   }

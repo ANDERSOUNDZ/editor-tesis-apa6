@@ -1,6 +1,6 @@
 """Paráfrasis y traducciones: compara el significado de cada oración con el de tus fuentes.
 
-Usa un modelo multilingüe local. Se instala aparte con instalar_parafrasis.bat;
+Usa un modelo multilingüe local que iniciar.bat descarga la primera vez;
 al revisar nunca se descarga nada ni sale texto de tu equipo.
 """
 import hashlib
@@ -40,7 +40,7 @@ def _recortar(texto, a, z):
 
 
 def descargar():
-    """Única función que usa la red. La llama instalar_parafrasis.bat."""
+    """Única función que usa la red. La llama iniciar.bat."""
     from fastembed import TextEmbedding
     TextEmbedding(MODELO, cache_dir=str(CARPETA))
 

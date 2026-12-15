@@ -2,6 +2,7 @@
 import base64
 import json
 import os
+import socket
 import sys
 import threading
 import time
@@ -127,6 +128,12 @@ class Manejador(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     url = f"http://127.0.0.1:{PUERTO}"
+    with socket.socket() as prueba:  # ¿ya está abierto en otra ventana?
+        if prueba.connect_ex(("127.0.0.1", PUERTO)) == 0:
+            print(f"El editor ya está abierto en {url}")
+            if "--sin-navegador" not in sys.argv:
+                webbrowser.open(url)
+            sys.exit()
     servidor = ThreadingHTTPServer(("127.0.0.1", PUERTO), Manejador)
     print(f"Editor de tesis en {url}  (Ctrl+C para cerrar)")
     if "--sin-navegador" not in sys.argv:
