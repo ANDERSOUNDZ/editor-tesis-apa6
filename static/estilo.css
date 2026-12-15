@@ -1,32 +1,59 @@
 * { box-sizing: border-box; }
-body { margin: 0; height: 100vh; display: flex; flex-direction: column; font: 14px system-ui, sans-serif; background: #e8eaed; color: #1f2328; }
-header { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 12px; background: #fff; border-bottom: 1px solid #ccc; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; font: 13px "Segoe UI", system-ui, sans-serif; background: #e8eaed; color: #1f2328; }
+header { background: #f8f9fb; border-bottom: 1px solid #c8ccd2; }
+nav { display: flex; gap: 2px; align-items: center; padding: 4px 8px 0; background: #fff; }
+nav button { border: 0; border-radius: 4px 4px 0 0; background: none; padding: 5px 12px; }
+nav button.activa { background: #f8f9fb; box-shadow: inset 0 2px #1a5fb4; }
+.cinta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 10px; }
+.cinta[hidden] { display: none; }
+.grupo { display: flex; flex-direction: column; gap: 3px; padding-right: 10px; border-right: 1px solid #d5d8dd; align-self: stretch; }
+.grupo > div { display: flex; gap: 3px; align-items: center; }
+.grupo small { margin-top: auto; text-align: center; color: #777; }
+.sep { width: 1px; height: 24px; background: #d5d8dd; }
 .hueco { flex: 1; }
-#estado { color: #666; font-size: 12px; }
-button, select, input, textarea { font: inherit; padding: 4px 8px; border: 1px solid #bbb; border-radius: 4px; background: #fff; }
-button { cursor: pointer; }
+#estado { color: #666; font-size: 12px; padding-right: 6px; }
+button, select, input, textarea, .boton { font: inherit; padding: 3px 8px; border: 1px solid #c3c7cd; border-radius: 4px; background: #fff; color: inherit; }
+button, .boton { cursor: pointer; display: inline-block; }
+button:hover:enabled, .boton:hover { background: #e8f0fb; }
 button.principal { background: #1a5fb4; border-color: #1a5fb4; color: #fff; }
+button.principal:hover:enabled { background: #164f97; }
+.color { display: inline-flex; align-items: center; gap: 2px; }
+.color input { width: 24px; height: 24px; padding: 0; border: 0; background: none; }
+input[type=number] { width: 64px; }
 main { flex: 1; display: flex; min-height: 0; }
+footer { padding: 3px 12px; background: #fff; border-top: 1px solid #c8ccd2; color: #555; font-size: 12px; }
 #lienzo { flex: 1; overflow: auto; padding: 24px; }
 #editor {
-  width: 21.59cm; min-height: 27.94cm; margin: 0 auto; padding: 2.54cm; background: #fff; box-shadow: 0 1px 6px #0003;
-  font: 12pt/2 "Times New Roman", serif; outline: none;
+  --margen: 2.54cm; --fuente: "Times New Roman"; --tamano: 12pt;
+  width: 21.59cm; min-height: 27.94cm; margin: 0 auto; padding: var(--margen); background: #fff; box-shadow: 0 1px 6px #0003;
+  font: var(--tamano)/2 var(--fuente), serif; outline: none; overflow-wrap: break-word;
 }
-#editor p, #editor div, #editor h1, #editor h2, #editor h3, #editor h4, #editor h5, #editor blockquote { margin: 0; font-size: 12pt; }
-#editor p, #editor > div { text-indent: 1.27cm; }
+#editor p, #editor div, #editor h1, #editor h2, #editor h3, #editor h4, #editor h5, #editor blockquote { margin-top: 0; margin-bottom: 0; }
+#editor h1, #editor h2, #editor h3, #editor h4, #editor h5 { font-size: inherit; }
+#editor p, #editor > div:not(.indice) { text-indent: 1.27cm; }
 #editor h1 { text-align: center; }
 #editor h3, #editor h4, #editor h5 { padding-left: 1.27cm; }
 #editor h4 { font-style: italic; }
 #editor h5 { font-weight: normal; font-style: italic; }
-#editor blockquote { padding-left: 1.27cm; text-indent: 0; }
-#editor .centro { text-align: center; text-indent: 0; }
+#editor blockquote { margin-left: 0; margin-right: 0; padding-left: 1.27cm; text-indent: 0; }
+#editor p.centro { text-align: center; text-indent: 0; }
 #editor .salto { border-top: 1px dashed #999; margin-top: 1em; }
+#editor ul, #editor ol { margin: 0; padding-left: 2.54cm; }
+#editor table { width: 100%; border-collapse: collapse; line-height: 1.5; }
+#editor td, #editor th { border: 1px solid #999; padding: 2px 6px; vertical-align: top; }
+#editor td p, #editor p:has(> img) { text-indent: 0; }
+#editor img { max-width: 100%; }
+#editor img.elegida { outline: 2px solid #1a5fb4; }
+#editor .indice { background: #f4f6f8; outline: 1px dashed #bbb; user-select: none; }
+#editor .indice p:not(.centro) { text-indent: 0; }
+#editor.marcas p::after, #editor.marcas h1::after, #editor.marcas h2::after, #editor.marcas h3::after { content: "¶"; color: #7aa; }
 aside { width: 340px; overflow: auto; background: #f6f7f9; border-left: 1px solid #ccc; padding: 10px; }
+aside[hidden] { display: none; }
 summary { font-weight: 600; cursor: pointer; margin: 8px 0; }
 form { display: grid; gap: 4px; margin-bottom: 8px; }
-label { display: block; margin: 4px 0; }
-ul { padding-left: 0; list-style: none; }
-#editor ul, #editor ol { margin: 0; padding-left: 2.54cm; list-style: revert; }
+aside label { display: block; margin: 4px 0; }
+aside label.boton { display: inline-block; }
+aside ul { padding-left: 0; list-style: none; }
 aside li { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 6px; margin-bottom: 6px; overflow-wrap: anywhere; }
 aside li button { font-size: 12px; margin: 4px 4px 0 0; }
 .nota { color: #666; font-size: 12px; }
@@ -38,3 +65,11 @@ aside li.hallazgo.correcta { border-left-color: #26a269; }
 ::highlight(mal) { background: #ffc9c9; }
 ::highlight(revisar) { background: #ffe8a3; }
 ::highlight(bien) { background: #c8f0d2; }
+@media print {
+  header, aside, footer { display: none !important; }
+  body, main, #lienzo { display: block; height: auto; overflow: visible; padding: 0; background: #fff; }
+  #editor { box-shadow: none; width: auto; min-height: 0; padding: 0; zoom: 1 !important; }
+  #editor .salto { break-before: page; border: 0; }
+  #editor .indice { background: none; outline: 0; }
+  @page { margin: 2.54cm; }
+}

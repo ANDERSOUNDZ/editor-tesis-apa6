@@ -2,6 +2,8 @@ const $ = s => document.querySelector(s);
 const editor = $('#editor');
 let referencias = [];
 let pegados = [];
+const CONFIG_APA = { papel: 'carta', margen: 2.54, fuente: 'Times New Roman', tamano: '12' };
+let config = { ...CONFIG_APA };
 let temporizador;
 
 async function api(ruta, datos) {
@@ -26,135 +28,16 @@ function cambiado() {
   temporizador = setTimeout(guardar, 1200);
 }
 
-async function guardar() {
+const proyecto = () => ({ html: editor.innerHTML, referencias, pegados, config });
+
+async function guardar(version = false) {
+  clearTimeout(temporizador);
   try {
-    await api('/api/proyecto', { html: editor.innerHTML, referencias, pegados });
+    await api('/api/proyecto', { ...proyecto(), version });
     $('#estado').textContent = 'Guardado';
   } catch (e) {
     $('#estado').textContent = 'No se pudo guardar: ¿está abierto app.py?';
   }
-}
-
-const PERMITIDAS = new Set(['P', 'DIV', 'H1', 'H2', 'H3', 'H4', 'H5', 'BLOCKQUOTE', 'UL', 'OL', 'LI', 'B', 'STRONG', 'I', 'EM', 'U', 'BR']);
-
-function sanear(html) {
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  for (const el of [...doc.body.querySelectorAll('*')].reverse()) {
-    if (!PERMITIDAS.has(el.tagName)) { el.replaceWith(...el.childNodes); continue; }
-    for (const a of [...el.attributes]) {
-      if (!(a.name === 'class' && a.value.split(/\s+/).every(c => ['', 'centro', 'salto'].includes(c)))) el.removeAttribute(a.name);
-    }
-  }
-  return doc.body.innerHTML;
-}
-
-// ---------- Editor ----------
-document.execCommand('defaultParagraphSeparator', false, 'p');
-editor.addEventListener('input', () => { limpiarResaltado(); cambiado(); });
-editor.addEventListener('paste', e => {
-  e.preventDefault();
-  const texto = e.clipboardData.getData('text/plain');
-  // Se anota cada pegado largo para que recuerdes citarlo.
-  if (texto.length > 200) pegados.push({ fecha: new Date().toISOString(), texto });
-  document.execCommand('insertText', false, texto);
-});
-editor.addEventListener('drop', e => e.preventDefault());
-
-document.querySelectorAll('[data-cmd]').forEach(b => {
-  b.onmousedown = e => e.preventDefault();
-  b.onclick = () => { document.execCommand(b.dataset.cmd); cambiado(); };
-});
-
-function bloqueActual() {
-  let n = getSelection().anchorNode;
-  if (!n || !editor.contains(n)) return null;
-  while (n.parentNode !== editor && n !== editor) n = n.parentNode;
-  return n === editor ? null : n;
-}
-
-$('#estilo').onchange = e => {
-  const v = e.target.value;
-  const etiqueta = v === 'cita' ? 'blockquote' : v === 'centro' ? 'p' : v;
-  editor.focus();
-  document.execCommand('formatBlock', false, etiqueta);
-  const b = bloqueActual();
-  if (b && b.nodeType === 1) b.classList.toggle('centro', v === 'centro');
-  cambiado();
-};
-
-document.addEventListener('selectionchange', () => {
-  const b = bloqueActual();
-  if (!b || b.nodeType !== 1) return;
-  $('#estilo').value = estiloDe(b);
-});
-
-$('#salto').onmousedown = e => e.preventDefault();
-$('#salto').onclick = () => {
-  const b = bloqueActual();
-  if (b && b.nodeType === 1) { b.classList.toggle('salto'); cambiado(); }
-};
-
-$('#plantilla').onclick = () => {
-  if (editor.textContent.trim() && !confirm('Se añadirá la plantilla al final del documento. ¿Continuar?')) return;
-  const secciones = [
-    ['centro', 'Nombre de la universidad'], ['centro', 'Título de la tesis'], ['centro', 'Autor'], ['centro', 'Ciudad, año'],
-    ['h1', 'Resumen', true], ['p'], ['h1', 'Introducción', true], ['p'],
-    ['h1', 'Planteamiento del problema', true], ['h2', 'Objetivo general'], ['p'], ['h2', 'Objetivos específicos'], ['p'], ['h2', 'Justificación'], ['p'],
-    ['h1', 'Marco teórico', true], ['h2', 'Antecedentes'], ['p'], ['h2', 'Bases teóricas'], ['p'],
-    ['h1', 'Metodología', true], ['h2', 'Diseño'], ['p'], ['h2', 'Participantes'], ['p'], ['h2', 'Instrumentos'], ['p'], ['h2', 'Procedimiento'], ['p'],
-    ['h1', 'Resultados', true], ['p'], ['h1', 'Discusión', true], ['p'], ['h1', 'Conclusiones', true], ['p'],
-  ];
-  for (const [tipo, texto, salto] of secciones) {
-    const e = crear(tipo === 'centro' ? 'p' : tipo, texto || '', tipo === 'centro' ? 'centro' : salto ? 'salto' : '');
-    if (!texto) e.append(document.createElement('br'));
-    editor.append(e);
-  }
-  cambiado();
-};
-
-// ---------- Documento -> bloques ----------
-function estiloDe(el) {
-  if (el.classList.contains('centro')) return 'centro';
-  return { H1: 'h1', H2: 'h2', H3: 'h3', H4: 'h4', H5: 'h5', BLOCKQUOTE: 'cita' }[el.tagName] || 'p';
-}
-
-function bloques() {
-  const lista = [];
-  const recorrer = (nodo, estilo, salto) => {
-    let textos = [];
-    const cerrar = () => {
-      if (textos.length) {
-        lista.push({
-          estilo, salto,
-          texto: textos.map(t => t.data).join(''),
-          runs: textos.map(t => {
-            const dentro = s => { const x = t.parentElement.closest(s); return !!x && x !== editor && editor.contains(x); };
-            return { t: t.data, b: dentro('b,strong'), i: dentro('i,em'), u: dentro('u') };
-          }),
-          nodos: textos,
-        });
-        textos = [];
-        salto = false;
-      }
-    };
-    for (const h of nodo.childNodes) {
-      if (h.nodeType === 3) textos.push(h);
-      else if (h.matches('b,strong,i,em,u')) {
-        const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
-        while (w.nextNode()) textos.push(w.currentNode);
-      } else if (h.tagName === 'BR') cerrar();
-      else {
-        cerrar();
-        const nuevo = h.tagName === 'LI' ? (h.parentElement.tagName === 'OL' ? 'ol' : 'ul')
-          : h.tagName === 'UL' || h.tagName === 'OL' ? estilo : estiloDe(h);
-        recorrer(h, nuevo, salto || h.classList.contains('salto'));
-        salto = false;
-      }
-    }
-    cerrar();
-  };
-  recorrer(editor, 'p', false);
-  return lista;
 }
 
 // ---------- Referencias APA 6 ----------
@@ -273,20 +156,49 @@ function pintarFuentes(nombres) {
   }));
 }
 
-$('#archivos').onchange = async e => {
-  for (const archivo of e.target.files) {
-    $('#estado').textContent = 'Leyendo ' + archivo.name + '…';
-    const datos = await new Promise(ok => {
-      const lector = new FileReader();
-      lector.onload = () => ok(lector.result.split(',')[1]);
-      lector.readAsDataURL(archivo);
-    });
+function enBase64(archivo) {
+  return new Promise(ok => {
+    const lector = new FileReader();
+    lector.onload = () => ok(lector.result.split(',')[1]);
+    lector.readAsDataURL(archivo);
+  });
+}
+
+async function cargarFuentes(e) {
+  const archivos = [...e.target.files].filter(a => /\.(pdf|docx|txt|md)$/i.test(a.name));
+  const fallos = [];
+  for (const [i, archivo] of archivos.entries()) {
+    $('#estado').textContent = `Leyendo ${i + 1}/${archivos.length}: ${archivo.name}`;
     try {
-      pintarFuentes((await api('/api/fuente', { nombre: archivo.name, datos })).fuentes);
-      $('#estado').textContent = 'Fuente cargada';
-    } catch (err) { alert(archivo.name + ': ' + err.message); }
+      pintarFuentes((await api('/api/fuente', { nombre: archivo.name, datos: await enBase64(archivo) })).fuentes);
+    } catch (err) { fallos.push(archivo.name + ': ' + err.message); }
   }
   e.target.value = '';
+  $('#estado').textContent = `${archivos.length - fallos.length} fuente(s) cargada(s)`;
+  if (fallos.length) alert(fallos.join('\n'));
+}
+$('#archivos').onchange = cargarFuentes;
+$('#carpeta').onchange = cargarFuentes;
+
+const frasesLargas = (lista, cuantas) => lista.filter(b => b.estilo === 'p')
+  .flatMap(b => b.texto.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/))
+  .filter(f => f.split(/\s+/).length >= 12).sort((a, b) => b.length - a.length).slice(0, cuantas);
+
+$('#buscarWeb').onclick = async e => {
+  const boton = e.target;
+  const frases = frasesLargas(bloques(), 8);
+  if (!frases.length) return alert('Escribe primero párrafos con oraciones de 12 palabras o más.');
+  if (!confirm(`Se enviarán palabras clave de ${frases.length} oraciones tuyas a Wikipedia y OpenAlex para buscar textos parecidos. ¿Continuar?`)) return;
+  boton.disabled = true;
+  $('#estado').textContent = 'Buscando en internet…';
+  try {
+    const res = await api('/api/web', { frases });
+    pintarFuentes(res.fuentes);
+    alert(`Se añadieron ${res.nuevas} fuente(s) de internet.` +
+      (res.errores.length ? '\nNo respondieron: ' + res.errores.join(', ') : '') + '\nAhora pulsa «Revisar documento».');
+  } catch (err) { alert(err.message); }
+  boton.disabled = false;
+  $('#estado').textContent = '';
 };
 
 // ---------- Revisión ----------
@@ -328,6 +240,9 @@ function rango(bloque, inicio, fin) {
 
 $('#revisar').onclick = async () => {
   const lista = bloques();
+  $('aside').hidden = false;
+  $('#secRevision').open = true;
+  $('#secRevision').scrollIntoView();
   const informe = $('#informe');
   informe.replaceChildren(crear('p', 'Revisando… la primera vez con fuentes grandes puede tardar.', 'nota'));
   const res = await api('/api/revisar', {
@@ -348,7 +263,7 @@ $('#revisar').onclick = async () => {
     const [color, mensaje] = TIPOS[h.tipo];
     grupos[color].push(r);
     const li = crear('li', undefined, 'hallazgo ' + h.tipo);
-    li.append(crear('b', mensaje), crear('div', `«${h.texto}»`), crear('div', h.fuentes.join(', '), 'nota'));
+    li.append(crear('b', mensaje + (h.con_cambios ? ' (con palabras cambiadas)' : '')), crear('div', `«${h.texto}»`), crear('div', h.fuentes.join(', '), 'nota'));
     irA(li, r);
     ul.append(li);
   }
@@ -399,9 +314,7 @@ $('#revisar').onclick = async () => {
 
   informe.append(crear('h3', 'Buscar en internet'),
     crear('p', 'Comprueba tus frases más largas. Al pulsar, esa frase se envía al buscador.', 'nota'));
-  const largas = lista.filter(b => b.estilo === 'p')
-    .flatMap(b => b.texto.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/))
-    .filter(f => f.split(/\s+/).length >= 12).sort((a, b) => b.length - a.length).slice(0, 8);
+  const largas = frasesLargas(lista, 8);
   const ulw = crear('ul');
   for (const f of largas) {
     const li = crear('li', f.slice(0, 90) + '… ');
@@ -431,28 +344,11 @@ $('#guardarInforme').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
-// ---------- Exportar ----------
-$('#exportar').onclick = async () => {
-  const blob = await api('/api/exportar', {
-    bloques: bloques().map(({ estilo, salto, runs }) => ({ estilo, salto, runs })),
-    referencias: ordenadas().map(formatear),
-  });
-  const a = crear('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'tesis.docx';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
-
 // ---------- Inicio ----------
-(async () => {
-  const { proyecto, fuentes } = await api('/api/proyecto');
-  if (proyecto) {
-    editor.innerHTML = sanear(proyecto.html);
-    referencias = proyecto.referencias || [];
-    pegados = proyecto.pegados || [];
-  }
-  if (!editor.firstChild) editor.innerHTML = '<p><br></p>';
-  pintarReferencias();
-  pintarFuentes(fuentes);
-})();
+async function iniciar() {
+  const datos = await api('/api/proyecto');
+  cargarProyecto(datos.proyecto || {});
+  pintarFuentes(datos.fuentes);
+  instantanea();
+  contar();
+}

@@ -15,6 +15,7 @@ import documento
 import parafrasis
 import senales
 import similitud
+import web
 
 RAIZ = Path(__file__).parent
 DATOS = Path(os.environ.get("TESIS_DATOS", RAIZ / "datos"))
@@ -23,6 +24,7 @@ MAXIMO = 60 * 1024 * 1024
 ESTATICOS = {
     "/": ("index.html", "text/html"),
     "/app.js": ("app.js", "text/javascript"),
+    "/editor.js": ("editor.js", "text/javascript"),
     "/estilo.css": ("estilo.css", "text/css"),
 }
 candado = threading.Lock()
@@ -43,9 +45,10 @@ def escribir(nombre, valor):
 
 def guardar(proyecto):
     """Guarda y conserva versiones fechadas: tu prueba de autoría."""
+    forzar = proyecto.pop("version", False)
     escribir("proyecto.json", proyecto)
     versiones = sorted((DATOS / "historial").glob("*.json"))
-    if not versiones or time.time() - versiones[-1].stat().st_mtime > 120:
+    if forzar or not versiones or time.time() - versiones[-1].stat().st_mtime > 120:
         escribir(f"historial/{datetime.now():%Y%m%d-%H%M%S}.json", proyecto)
 
 
@@ -90,7 +93,7 @@ class Manejador(BaseHTTPRequestHandler):
             return self.responder(413, {"error": "Archivo demasiado grande"})
         try:
             d = json.loads(self.rfile.read(largo))
-            if self.path == "/api/revisar":  # lento; no debe frenar el guardado
+            if self.path in ("/api/revisar", "/api/web"):  # lentos; no deben frenar el guardado
                 self.atender(d)
             else:
                 with candado:
@@ -112,6 +115,16 @@ class Manejador(BaseHTTPRequestHandler):
             res["ia"] = senales.senales_ia(d["bloques"])
             res["alteraciones"] = senales.alteraciones(d["bloques"])
             return self.responder(200, res)
+        if self.path == "/api/web":
+            nuevas, errores = web.buscar(d["frases"])
+            with candado:
+                nombres = {f["nombre"] for f in nuevas}
+                fuentes = [f for f in leer("fuentes.json", []) if f["nombre"] not in nombres] + nuevas
+                escribir("fuentes.json", fuentes)
+            return self.responder(200, {"fuentes": [f["nombre"] for f in fuentes],
+                                        "nuevas": len(nuevas), "errores": errores})
+        if self.path == "/api/importar":
+            return self.responder(200, {"html": documento.importar(d["nombre"], base64.b64decode(d["datos"]))})
         if self.path in ("/api/fuente", "/api/quitar-fuente"):
             fuentes = [f for f in leer("fuentes.json", []) if f["nombre"] != d["nombre"]]
             if self.path == "/api/fuente":
@@ -121,7 +134,7 @@ class Manejador(BaseHTTPRequestHandler):
             return self.responder(200, {"fuentes": [f["nombre"] for f in fuentes]})
         if self.path == "/api/exportar":
             return self.responder(
-                200, documento.exportar(d["bloques"], d["referencias"]),
+                200, documento.exportar(d["bloques"], d["referencias"], d.get("config")),
                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
         self.responder(404, {"error": "No existe"})
 

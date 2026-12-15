@@ -8,32 +8,153 @@
 </head>
 <body>
 <header>
-  <select id="estilo" title="Estilo del párrafo">
-    <option value="p">Párrafo</option>
-    <option value="h1">Título 1</option>
-    <option value="h2">Título 2</option>
-    <option value="h3">Título 3</option>
-    <option value="h4">Título 4</option>
-    <option value="h5">Título 5</option>
-    <option value="cita">Cita en bloque (40+ palabras)</option>
-    <option value="centro">Centrado (portada)</option>
-  </select>
-  <button data-cmd="bold" title="Negrita (Ctrl+B)"><b>N</b></button>
-  <button data-cmd="italic" title="Cursiva (Ctrl+I)"><i>K</i></button>
-  <button data-cmd="underline" title="Subrayado (Ctrl+U)"><u>S</u></button>
-  <button data-cmd="insertUnorderedList">• Lista</button>
-  <button data-cmd="insertOrderedList">1. Lista</button>
-  <button id="salto">Salto de página</button>
-  <span class="hueco"></span>
-  <span id="estado"></span>
-  <button id="plantilla">Plantilla de tesis</button>
-  <button id="exportar">Exportar Word</button>
-  <button id="revisar" class="principal">Revisar</button>
+  <nav>
+    <button data-undo="deshacer" title="Deshacer (Ctrl+Z)">↶</button>
+    <button data-undo="rehacer" title="Rehacer (Ctrl+Y)">↷</button>
+    <button data-tab="archivo">Archivo</button>
+    <button data-tab="inicio" class="activa">Inicio</button>
+    <button data-tab="insertar">Insertar</button>
+    <button data-tab="diseno">Diseño</button>
+    <button data-tab="referencias">Referencias</button>
+    <button data-tab="revision">Revisión</button>
+    <button data-tab="ver">Ver</button>
+    <span class="hueco"></span>
+    <span id="estado"></span>
+  </nav>
+
+  <div class="cinta" data-panel="archivo" hidden>
+    <button id="nuevo">📄 Nuevo</button>
+    <label class="boton">📂 Abrir Word/TXT<input type="file" id="abrir" accept=".docx,.txt,.md" hidden></label>
+    <button id="copia">💾 Guardar copia</button>
+    <label class="boton">♻ Recuperar copia<input type="file" id="recuperar" accept=".json" hidden></label>
+    <button id="exportar">⬇ Exportar Word</button>
+    <button id="imprimir">🖨 Imprimir / PDF</button>
+  </div>
+
+  <div class="cinta" data-panel="inicio">
+    <div class="grupo"><div>
+      <button id="pegar" title="Pegar">📋 Pegar</button>
+      <button data-cmd="cut" title="Cortar">✂</button>
+      <button data-cmd="copy" title="Copiar">⧉</button>
+      <button id="clonar" title="Clonar formato">🖌</button>
+      <button id="limpiar" title="Borrar formato">⌫ Formato</button>
+    </div><small>Portapapeles</small></div>
+    <div class="grupo"><div>
+      <select id="fuente" title="Fuente">
+        <option>Times New Roman</option><option>Arial</option><option>Calibri</option><option>Cambria</option>
+        <option>Georgia</option><option>Liberation Serif</option><option>Courier New</option>
+      </select>
+      <select id="tamano" title="Tamaño">
+        <option>8</option><option>9</option><option>10</option><option>11</option><option selected>12</option><option>14</option>
+        <option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>36</option>
+      </select>
+      <button id="mayor" title="Agrandar fuente">A▲</button>
+      <button id="menor" title="Reducir fuente">A▼</button>
+    </div><div>
+      <button data-cmd="bold" title="Negrita (Ctrl+B)"><b>N</b></button>
+      <button data-cmd="italic" title="Cursiva (Ctrl+I)"><i>K</i></button>
+      <button data-cmd="underline" title="Subrayado (Ctrl+U)"><u>S</u></button>
+      <button data-cmd="strikeThrough" title="Tachado"><s>abc</s></button>
+      <button data-cmd="subscript" title="Subíndice">X₂</button>
+      <button data-cmd="superscript" title="Superíndice">X²</button>
+      <label class="color" title="Color de letra">A<input type="color" id="colorLetra" value="#c00000"></label>
+      <label class="color" title="Resaltado">🖍<input type="color" id="colorFondo" value="#ffff00"></label>
+    </div><small>Fuente</small></div>
+    <div class="grupo"><div>
+      <button data-cmd="insertUnorderedList" title="Viñetas">• ≡</button>
+      <button data-cmd="insertOrderedList" title="Numeración">1. ≡</button>
+      <button data-sangria="-1" title="Disminuir sangría">⇤</button>
+      <button data-sangria="1" title="Aumentar sangría">⇥</button>
+      <select id="interlineado" title="Interlineado">
+        <option value="">Interlineado</option><option value="1">1,0</option><option value="1.15">1,15</option>
+        <option value="1.5">1,5</option><option value="2">2,0 (APA)</option>
+      </select>
+    </div><div>
+      <button data-cmd="justifyLeft" title="Alinear a la izquierda">Izq.</button>
+      <button data-cmd="justifyCenter" title="Centrar">Centro</button>
+      <button data-cmd="justifyRight" title="Alinear a la derecha">Der.</button>
+      <button data-cmd="justifyFull" title="Justificar">Justif.</button>
+      <button id="marcas" title="Marcas de párrafo">¶</button>
+    </div><small>Párrafo</small></div>
+    <div class="grupo"><div>
+      <select id="estilo" title="Estilo APA">
+        <option value="p">Párrafo</option><option value="h1">Título 1</option><option value="h2">Título 2</option>
+        <option value="h3">Título 3</option><option value="h4">Título 4</option><option value="h5">Título 5</option>
+        <option value="cita">Cita en bloque (40+)</option><option value="centro">Centrado (portada)</option>
+      </select>
+    </div><small>Estilos APA</small></div>
+    <div class="grupo"><div>
+      <button data-abrir="buscador">🔍 Buscar / reemplazar</button>
+      <button data-cmd="selectAll">Seleccionar todo</button>
+    </div><small>Edición</small></div>
+  </div>
+
+  <div class="cinta" data-panel="insertar" hidden>
+    <label class="boton">🖼 Imagen<input type="file" id="imagen" accept="image/png,image/jpeg" hidden></label>
+    <button data-imagen="0.85" title="Primero haz clic en la imagen">Imagen −</button>
+    <button data-imagen="1.18" title="Primero haz clic en la imagen">Imagen +</button>
+    <span class="sep"></span>
+    <label>Filas <input type="number" id="filas" value="3" min="1" max="50"></label>
+    <label>Columnas <input type="number" id="columnas" value="3" min="1" max="10"></label>
+    <button id="tabla">▦ Tabla</button>
+    <button data-tabla="fila+">+ fila</button><button data-tabla="fila-">− fila</button>
+    <button data-tabla="col+">+ col.</button><button data-tabla="col-">− col.</button>
+    <span class="sep"></span>
+    <button id="salto">⤓ Salto de página</button>
+    <button id="fecha">📅 Fecha</button>
+    <select id="simbolo">
+      <option value="">Símbolo</option><option>—</option><option>–</option><option>«</option><option>»</option><option>“</option><option>”</option>
+      <option>§</option><option>°</option><option>±</option><option>×</option><option>÷</option><option>≤</option><option>≥</option>
+      <option>α</option><option>β</option><option>χ</option><option>η</option><option>μ</option><option>σ</option><option>Σ</option><option>²</option>
+    </select>
+  </div>
+
+  <div class="cinta" data-panel="diseno" hidden>
+    <label>Papel <select id="papel"><option value="carta">Carta</option><option value="a4">A4</option></select></label>
+    <label>Margen (cm) <input type="number" id="margen" value="2.54" min="1" max="5" step="0.01"></label>
+    <label>Fuente del documento <select id="fuenteDoc"><option>Times New Roman</option><option>Arial</option><option>Calibri</option><option>Cambria</option></select></label>
+    <label>Tamaño <select id="tamanoDoc"><option>11</option><option selected>12</option></select></label>
+    <button id="apa">Restaurar APA 6</button>
+  </div>
+
+  <div class="cinta" data-panel="referencias" hidden>
+    <button id="plantilla">📑 Plantilla de tesis</button>
+    <button id="indice">☰ Insertar / actualizar índice</button>
+    <button id="gestionar">📚 Gestionar referencias y citas</button>
+  </div>
+
+  <div class="cinta" data-panel="revision" hidden>
+    <button id="revisar" class="principal">✔ Revisar documento</button>
+    <label>Paráfrasis
+      <select id="umbral">
+        <option value="0.82">Sensibilidad baja</option>
+        <option value="0.72" selected>Sensibilidad media</option>
+        <option value="0.64">Sensibilidad alta</option>
+      </select>
+    </label>
+    <button id="buscarWeb">🌐 Buscar fuentes en internet</button>
+    <button id="guardarInforme" disabled>Guardar informe</button>
+    <button id="ortografia">Ortografía: sí</button>
+  </div>
+
+  <div class="cinta" data-panel="ver" hidden>
+    <label>Zoom <select id="zoom"><option value="0.75">75 %</option><option value="0.9">90 %</option><option value="1" selected>100 %</option><option value="1.25">125 %</option><option value="1.5">150 %</option></select></label>
+    <button id="verPanel">Mostrar / ocultar panel lateral</button>
+  </div>
+
+  <div class="cinta" id="buscador" hidden>
+    <input id="buscar" placeholder="Buscar">
+    <input id="reemplazo" placeholder="Reemplazar por">
+    <button id="siguiente">Siguiente</button>
+    <button id="reemplazar">Reemplazar</button>
+    <button id="reemplazarTodo">Reemplazar todo</button>
+    <button data-abrir="buscador">✕</button>
+  </div>
 </header>
 <main>
-  <div id="lienzo"><div id="editor" contenteditable="true" spellcheck="true"></div></div>
+  <div id="lienzo"><div id="editor" contenteditable="true" spellcheck="true" lang="es"></div></div>
   <aside>
-    <details open>
+    <details id="secReferencias" open>
       <summary>Referencias</summary>
       <form id="formRef">
         <select name="tipo">
@@ -52,32 +173,25 @@
         <input name="url" placeholder="DOI o URL">
         <button>Añadir referencia</button>
       </form>
-      <label>Unir autores con
-        <select id="conector"><option>&amp;</option><option>y</option></select>
-      </label>
+      <label>Unir autores con <select id="conector"><option>&amp;</option><option>y</option></select></label>
       <label>Página para citar <input id="pagina" size="5" placeholder="23"></label>
       <ul id="refs"></ul>
     </details>
     <details open>
       <summary>Fuentes para comparar</summary>
       <p class="nota">Carga los PDF, Word o TXT que consultaste.</p>
-      <input type="file" id="archivos" multiple accept=".pdf,.docx,.txt,.md">
+      <label class="boton">Añadir archivos<input type="file" id="archivos" multiple accept=".pdf,.docx,.txt,.md" hidden></label>
+      <label class="boton">Añadir carpeta<input type="file" id="carpeta" webkitdirectory hidden></label>
       <ul id="fuentes"></ul>
     </details>
-    <details open>
+    <details id="secRevision" open>
       <summary>Revisión</summary>
-      <label>Paráfrasis: sensibilidad
-        <select id="umbral">
-          <option value="0.82">Baja (solo muy parecidas)</option>
-          <option value="0.72" selected>Media</option>
-          <option value="0.64">Alta (más falsas alarmas)</option>
-        </select>
-      </label>
-      <button id="guardarInforme" disabled>Guardar informe</button>
-      <div id="informe"><p class="nota">Pulsa «Revisar».</p></div>
+      <div id="informe"><p class="nota">Pestaña «Revisión» → «Revisar documento».</p></div>
     </details>
   </aside>
 </main>
+<footer id="conteo"></footer>
 <script src="/app.js"></script>
+<script src="/editor.js"></script>
 </body>
 </html>

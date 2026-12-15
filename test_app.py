@@ -7,6 +7,7 @@ import documento
 import parafrasis
 import senales
 import similitud
+import web
 
 FUENTE = [{"nombre": "f.txt", "texto": "La evaluación formativa permite mejorar el aprendizaje de los estudiantes universitarios."}]
 FRASE = "la evaluación formativa permite mejorar el aprendizaje de los estudiantes universitarios"
@@ -35,6 +36,13 @@ class Similitud(unittest.TestCase):
         utf16 = texto.encode("utf-16-le")
         self.assertEqual(utf16[h["inicio"] * 2:h["fin"] * 2].decode("utf-16-le"), FRASE.upper())
         self.assertEqual(res["porcentaje"], round(100 * 11 / 12, 1))
+
+    def test_palabra_cambiada(self):
+        texto = "La evaluación formativa permite mejorar el rendimiento de los estudiantes universitarios peruanos."
+        fuente = [{"nombre": "f", "texto": "La evaluación formativa permite mejorar el aprendizaje de los estudiantes universitarios peruanos."}]
+        hallazgos = similitud.analizar([p(texto)], fuente)["hallazgos"]
+        self.assertEqual(len(hallazgos), 1)
+        self.assertTrue(hallazgos[0]["con_cambios"])
 
     def test_sin_fuentes(self):
         self.assertEqual(similitud.analizar([p(FRASE)], [])["porcentaje"], 0.0)
@@ -100,6 +108,34 @@ class Documento(unittest.TestCase):
         texto = documento.extraer("t.docx", datos)
         self.assertIn("A < B & C", texto)
         self.assertIn("Referencias", texto)
+
+    def test_formato_tabla_imagen_indice(self):
+        png = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ"
+               "AAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+        datos = documento.exportar(
+            [{"estilo": "indice", "entradas": [{"nivel": 1, "texto": "Introducción"}]},
+             {"estilo": "p", "alineacion": "justify", "sangria": 1.27, "interlineado": 1.5, "runs": [
+                 {"t": "x", "color": "ff0000", "fondo": "ffff00", "fuente": "Arial", "tam": 14, "sup": True, "s": True}]},
+             {"estilo": "imagen", "imagen": {"datos": png, "ancho": 100, "alto": 50}},
+             {"estilo": "p", "tabla": 1, "fila": 0, "col": 0, "runs": [{"t": "celda A"}]},
+             {"estilo": "p", "tabla": 1, "fila": 0, "col": 1, "runs": []}],
+            [], {"papel": "a4", "margen": 3, "fuente": "Arial", "tamano": "11"})
+        with zipfile.ZipFile(io.BytesIO(datos)) as z:
+            for nombre in z.namelist():
+                if nombre.endswith((".xml", ".rels")):
+                    ElementTree.fromstring(z.read(nombre))
+            self.assertIn("word/media/imagen1.png", z.namelist())
+        html = documento.importar("t.docx", datos)
+        self.assertIn("<table>", html)
+        self.assertIn("celda A", html)
+
+    def test_importar_escapa_html(self):
+        self.assertEqual(documento.importar("a.txt", b"<script>"), "<p>&lt;script&gt;</p>")
+
+    def test_consulta_web(self):
+        q = web.consulta("La evaluación formativa permite mejorar el aprendizaje de los estudiantes.")
+        self.assertIn("formativa", q)
+        self.assertNotIn(" los ", f" {q} ")
 
     def test_formato_no_admitido(self):
         with self.assertRaises(ValueError):

@@ -48,28 +48,42 @@ python3 -m venv .venv
 
 ## Cómo se usa
 
-1. Pulsa «Plantilla de tesis» y escribe tus secciones.
-2. Registra tus libros y artículos en «Referencias» e inserta las citas.
-3. Carga en «Fuentes para comparar» los PDF, Word o TXT que consultaste.
-4. Pulsa «Revisar»: rojo es sin atribuir, amarillo cita incompleta, verde correcta, azul paráfrasis.
-5. «Exportar Word» genera la tesis en `.docx`.
+1. Pestaña **Referencias** → «Plantilla de tesis» y escribe tus secciones.
+2. Registra tus libros y artículos en el panel «Referencias» e inserta las citas.
+3. En «Fuentes para comparar» añade archivos o una carpeta completa (PDF, Word, TXT).
+4. Pestaña **Revisión** → «Revisar documento»: rojo es sin atribuir, amarillo cita incompleta,
+   verde correcta, azul paráfrasis.
+5. Pestaña **Archivo** → «Exportar Word».
 
-## Qué hace
-- Editor con estilos APA 6 (títulos 1-5, cita en bloque, portada, listas, saltos de página).
-- Referencias (libro, artículo, web, tesis) e inserción de citas en el texto.
-- Revisión de coincidencias literales (5 palabras seguidas) contra las fuentes que cargues,
-  separando lo bien citado de lo que falta atribuir.
-- Avisos APA: citas sin referencia, referencias sin citar, citas textuales sin página, 40+ palabras.
-- Exportación a Word: carta, márgenes 2,54 cm, Times New Roman 12, doble espacio, número de página.
-- Paráfrasis y traducciones.
-  El parecido es orientativo: revisa cada caso.
+## Editor
+
+| Pestaña | Herramientas |
+|---|---|
+| Archivo | Nuevo, abrir Word/TXT, guardar y recuperar copia, exportar Word, imprimir/PDF |
+| Inicio | Pegar, cortar, copiar, clonar y borrar formato, fuente, tamaño, negrita, cursiva, subrayado, tachado, subíndice, superíndice, color, resaltado, viñetas, numeración, sangría, interlineado, alineación, marcas ¶, estilos APA, buscar y reemplazar |
+| Insertar | Imágenes, tablas, salto de página, fecha, símbolos |
+| Diseño | Papel carta o A4, márgenes, fuente y tamaño del documento |
+| Referencias | Plantilla de tesis, índice, referencias y citas |
+| Revisión | Coincidencias, paráfrasis, búsqueda en internet, informe, ortografía |
+| Ver | Zoom, panel lateral |
+
+No tiene notas al pie, columnas ni encabezados personalizados. Al abrir un Word no se
+conservan imágenes, colores ni fuentes. En Word, pulsa F9 sobre el índice para ver los números de página.
+
+## Qué revisa
+
+- Copias literales, también con una o dos palabras cambiadas.
+- Paráfrasis y traducciones, comparando significados. Orientativo: revisa cada caso.
+- Citas APA: sin referencia, referencias sin citar, textuales sin página, 40+ palabras.
+- Internet, **solo si pulsas el botón**: envía palabras clave de hasta 8 oraciones a
+  Wikipedia y OpenAlex y añade lo hallado a tus fuentes.
 - Señales de redacción tipo IA: frases hechas, ritmo uniforme, restos de asistente.
   Son reglas de estilo sin validación, **no un detector**.
 - Texto alterado: caracteres invisibles o letras de otro alfabeto.
-- Informe de revisión descargable.
 
 ## Qué no hace
-- No compara automáticamente con internet (solo búsqueda manual, frase por frase).
+
+- No rastrea toda la web ni las bases de tesis que usa Compilatio.
 - No predice el resultado de Compilatio ni certifica que un texto sea humano.
 - No reescribe ni altera el texto para evadir detectores.
 

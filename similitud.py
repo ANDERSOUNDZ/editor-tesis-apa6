@@ -65,6 +65,7 @@ def analizar(bloques, fuentes, n=5):
             if origen:
                 for k in range(j, j + n):
                     marcas[k] |= origen
+        tramos = []  # [primera palabra, siguiente a la última, fuentes, con cambios]
         k = 0
         while k < len(toks):
             if not marcas[k]:
@@ -77,17 +78,23 @@ def analizar(bloques, fuentes, n=5):
             coincidentes += fin - k
             for i in origen:
                 por_fuente[i] += sum(1 for m in marcas[k:fin] if i in m)
+            if tramos and k - tramos[-1][1] <= 2 and tramos[-1][2] & origen:
+                tramos[-1][1:] = [fin, tramos[-1][2] | origen, True]
+            else:
+                tramos.append([k, fin, origen, False])
+            k = fin
+        for k, fin, origen, con_cambios in tramos:
             a, z = toks[k][1], toks[fin - 1][2]
             hallazgos.append({
                 "bloque": b,
                 "inicio": utf16(texto, a),
                 "fin": utf16(texto, z),
                 "texto": texto[a:z],
-                "palabras": fin - k,
+                "palabras": sum(1 for m in marcas[k:fin] if m),
+                "con_cambios": con_cambios,
                 "fuentes": [fuentes[i]["nombre"] for i in sorted(origen)],
                 "tipo": clasificar(texto, bloque["estilo"], a, z),
             })
-            k = fin
     porcentaje = lambda x: round(100 * x / total, 1) if total else 0.0
     return {
         "palabras": total,
