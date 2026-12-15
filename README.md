@@ -23,6 +23,7 @@ Si Windows muestra «Windows protegió su PC», es porque el archivo viene de in
 | Python 3.10 o superior | Ejecutar el programa | Si falta, `iniciar.bat` ofrece instalarlo con winget |
 | `pypdf` | Leer tus fuentes en PDF | Automático, en la carpeta `.venv` |
 | `fastembed` | Detectar paráfrasis | Automático, en la carpeta `.venv` |
+| `pypdfium2` y `winrt-*` | Leer PDF escaneados | Automático. Usa el OCR de Windows (conviene tener el idioma español) |
 | Modelo `paraphrase-multilingual-MiniLM-L12-v2` | Comparar significados, también entre idiomas | Automático, en `modelos/` (unos 240 MB) |
 
 Necesitas un navegador actual (Chrome, Edge o Firefox) e internet solo la primera vez.
@@ -76,13 +77,16 @@ conservan imágenes, colores ni fuentes. En Word, pulsa F9 sobre el índice para
 - Paráfrasis y traducciones, comparando significados. Orientativo: revisa cada caso.
 - Citas APA: sin referencia, referencias sin citar, textuales sin página, 40+ palabras.
 - Internet, **solo si pulsas el botón**: envía palabras clave de hasta 8 oraciones a
-  Wikipedia y OpenAlex y añade lo hallado a tus fuentes.
-- Señales de redacción tipo IA: frases hechas, ritmo uniforme, restos de asistente.
-  Son reglas de estilo sin validación, **no un detector**.
+  Wikipedia, OpenAlex, Crossref, DOAJ y Europe PMC y añade lo hallado a tus fuentes.
+- Que las referencias existan (pestaña Referencias): envía título, autor y DOI a
+  Crossref, OpenAlex, DOAJ y Open Library. «No encontrada» no significa que sea falsa.
+- Restos de asistentes de IA olvidados en el texto y consejos de estilo.
 - Texto alterado: caracteres invisibles o letras de otro alfabeto.
 
 ## Qué no hace
 
+- **No detecta si un texto lo escribió una IA.** Probé un modelo abierto y marcó como IA los
+  30 textos humanos en español de la prueba, así que no se incluye.
 - No rastrea toda la web ni las bases de tesis que usa Compilatio.
 - No predice el resultado de Compilatio ni certifica que un texto sea humano.
 - No reescribe ni altera el texto para evadir detectores.

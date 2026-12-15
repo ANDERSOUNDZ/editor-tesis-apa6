@@ -17,7 +17,7 @@ echo Preparando el programa por primera vez...
 if errorlevel 1 goto error_entorno
 
 :componentes
-"%VPY%" -c "import pypdf, fastembed" >nul 2>&1
+"%VPY%" -c "import pypdf, fastembed, pypdfium2" >nul 2>&1
 if not errorlevel 1 goto modelo
 echo Instalando componentes. Necesita internet y tarda unos minutos...
 "%VPY%" -m pip install --disable-pip-version-check -r requirements.txt

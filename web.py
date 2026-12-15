@@ -1,9 +1,12 @@
 """Búsqueda de fuentes abiertas en internet. Solo se usa cuando tú lo pides.
 
-Envía palabras clave de tus oraciones a Wikipedia y OpenAlex, sin datos personales,
+Envía palabras clave de tus oraciones a Wikipedia, OpenAlex, Crossref, DOAJ y Europe PMC, sin datos personales,
 y devuelve los textos para compararlos en tu equipo.
 """
+import html
 import json
+import re
+from concurrent.futures import ThreadPoolExecutor
 import urllib.parse
 import urllib.request
 
@@ -49,17 +52,52 @@ def openalex(q):
         yield f"web: {titulo} ({obra.get('doi') or obra['id']})", " ".join(p for _, p in posiciones)
 
 
+def crossref(q):
+    datos = _json("https://api.crossref.org/works", rows=3, filter="has-abstract:true",
+                  select="title,abstract,DOI", **{"query.bibliographic": q})
+    for obra in datos["message"]["items"]:
+        texto = html.unescape(re.sub(r"<[^>]+>", " ", obra.get("abstract", "")))
+        titulo = " ".join(obra.get("title") or ["sin título"])[:90]
+        yield f"web: {titulo} (https://doi.org/{obra['DOI']})", texto
+
+
+def doaj(q):
+    datos = _json("https://doaj.org/api/search/articles/" + urllib.parse.quote(q, safe=""), pageSize=3)
+    for r in datos["results"]:
+        b = r["bibjson"]
+        yield f"web: {(b.get('title') or 'sin título')[:90]} (https://doaj.org/article/{r['id']})", b.get("abstract", "")
+
+
+def europepmc(q):
+    datos = _json("https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+                  query=q, format="json", resultType="core", pageSize=3)
+    for r in datos["resultList"]["result"]:
+        texto = html.unescape(re.sub(r"<[^>]+>", " ", r.get("abstractText", "")))
+        yield f"web: {r.get('title', 'sin título')[:90]} (https://europepmc.org/article/{r['source']}/{r['id']})", texto
+
+
+SERVICIOS = (("Wikipedia", wikipedia), ("OpenAlex", openalex), ("Crossref", crossref),
+             ("DOAJ", doaj), ("Europe PMC", europepmc))
+
+
 def buscar(frases):
     """(lista de fuentes nuevas, nombres de los servicios que fallaron)."""
-    fuentes, errores = {}, set()
     consultas = [q for q in (consulta(f) for f in frases[:8]) if q]
-    for nombre, servicio in (("Wikipedia", wikipedia), ("OpenAlex", openalex)):
+
+    def recorrer(par):
+        nombre, servicio = par
+        halladas = {}
         for q in consultas:
             try:
-                for titulo, texto in servicio(q):
-                    if texto.strip():
-                        fuentes[titulo] = texto
+                halladas.update((t, x) for t, x in servicio(q) if x.strip())
             except Exception:
-                errores.add(nombre)
-                break
-    return [{"nombre": n, "texto": t} for n, t in fuentes.items()], sorted(errores)
+                return halladas, nombre
+        return halladas, None
+
+    fuentes, errores = {}, []
+    with ThreadPoolExecutor(len(SERVICIOS)) as hilos:
+        for halladas, fallo in hilos.map(recorrer, SERVICIOS):
+            fuentes.update(halladas)
+            if fallo:
+                errores.append(fallo)
+    return [{"nombre": n, "texto": t} for n, t in fuentes.items()], errores

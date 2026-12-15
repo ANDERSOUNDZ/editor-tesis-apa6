@@ -8,6 +8,8 @@ import zipfile
 from xml.etree import ElementTree
 from xml.sax.saxutils import escape
 
+import ocr
+
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 TWIPS_CM = 1440 / 2.54
@@ -26,8 +28,12 @@ def extraer(nombre, datos):
             from pypdf import PdfReader
         except ImportError:
             raise ValueError("Para leer PDF instala pypdf:  pip install pypdf")
-        texto = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(datos)).pages)
-        texto = texto.replace("-\n", "")
+        paginas = [p.extract_text() or "" for p in PdfReader(io.BytesIO(datos)).pages]
+        escaneadas = [n for n, t in enumerate(paginas) if len(t.strip()) < 40]
+        for n, leido in ocr.reconocer(datos, escaneadas).items():
+            if len(leido.strip()) > len(paginas[n].strip()):
+                paginas[n] = leido
+        texto = "\n".join(paginas).replace("-\n", "")
     elif ext in ("txt", "md"):
         try:
             texto = datos.decode("utf-8-sig")
@@ -36,7 +42,7 @@ def extraer(nombre, datos):
     else:
         raise ValueError("Formato no admitido. Usa .pdf, .docx o .txt")
     if not texto.strip():
-        raise ValueError("No se pudo extraer texto (¿es un PDF escaneado? Necesita OCR).")
+        raise ValueError("No se pudo extraer texto. Si es un escaneo, se necesita el OCR de Windows en español.")
     return unicodedata.normalize("NFC", texto)
 
 

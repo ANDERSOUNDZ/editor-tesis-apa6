@@ -1,2 +1,11 @@
 pypdf>=4
 fastembed>=0.7
+# OCR de PDF escaneados con el motor que trae Windows
+pypdfium2>=4; sys_platform == "win32"
+winrt-runtime>=3; sys_platform == "win32"
+winrt-Windows.Foundation>=3; sys_platform == "win32"
+winrt-Windows.Foundation.Collections>=3; sys_platform == "win32"
+winrt-Windows.Globalization>=3; sys_platform == "win32"
+winrt-Windows.Graphics.Imaging>=3; sys_platform == "win32"
+winrt-Windows.Media.Ocr>=3; sys_platform == "win32"
+winrt-Windows.Storage.Streams>=3; sys_platform == "win32"

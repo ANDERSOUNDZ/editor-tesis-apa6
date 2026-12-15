@@ -117,6 +117,19 @@ function pintarReferencias() {
   $('#refs').replaceChildren(...ordenadas().map(r => {
     const li = crear('li');
     for (const run of formatear(r)) li.append(crear(run.i ? 'i' : 'span', run.t));
+    const v = verificadas.get(r);
+    if (v) {
+      const [icono, clase] = VEREDICTOS[v.estado];
+      const caja = crear('div', `${icono} ${v.detalle} `, 'veredicto ' + clase);
+      if (/^https?:/.test(v.url)) {
+        const a = crear('a', 'Ver');
+        a.href = v.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        caja.append(a);
+      }
+      li.append(caja);
+    }
     const acciones = crear('div');
     for (const [nombre, accion] of [
       ['Citar (…)', () => insertar(textoCita(r, false))],
@@ -132,6 +145,33 @@ function pintarReferencias() {
     return li;
   }));
 }
+
+const VEREDICTOS = {
+  encontrada: ['✔', 'bien'], datos_distintos: ['⚠', 'duda'], no_encontrada: ['✖', 'mal'],
+  sin_comprobar: ['–', 'duda'], error: ['!', 'duda'],
+};
+const verificadas = new Map();
+
+$('#verificar').onclick = async e => {
+  const boton = e.target;
+  if (!referencias.length) return alert('Añade primero tus referencias en el panel lateral.');
+  if (!confirm(`Se enviarán título, autor y DOI de ${referencias.length} referencia(s) a Crossref, OpenAlex, DOAJ y Open Library. ¿Continuar?`)) return;
+  boton.disabled = true;
+  $('aside').hidden = false;
+  $('#secReferencias').open = true;
+  for (const [i, r] of [...referencias].entries()) {
+    $('#estado').textContent = `Verificando ${i + 1}/${referencias.length}…`;
+    try {
+      verificadas.set(r, await api('/api/referencia', { ref: r }));
+    } catch (err) {
+      verificadas.set(r, { estado: 'error', detalle: err.message, url: '' });
+    }
+    pintarReferencias();
+  }
+  boton.disabled = false;
+  $('#estado').textContent = 'Referencias verificadas';
+  $('#refs').scrollIntoView();
+};
 
 $('#formRef').onsubmit = e => {
   e.preventDefault();
@@ -188,7 +228,7 @@ $('#buscarWeb').onclick = async e => {
   const boton = e.target;
   const frases = frasesLargas(bloques(), 8);
   if (!frases.length) return alert('Escribe primero párrafos con oraciones de 12 palabras o más.');
-  if (!confirm(`Se enviarán palabras clave de ${frases.length} oraciones tuyas a Wikipedia y OpenAlex para buscar textos parecidos. ¿Continuar?`)) return;
+  if (!confirm(`Se enviarán palabras clave de ${frases.length} oraciones tuyas a Wikipedia, OpenAlex, Crossref, DOAJ y Europe PMC para buscar textos parecidos. ¿Continuar?`)) return;
   boton.disabled = true;
   $('#estado').textContent = 'Buscando en internet…';
   try {
@@ -293,8 +333,8 @@ $('#revisar').onclick = async () => {
   if (window.Highlight) {
     for (const [nombre, rangos] of Object.entries(grupos)) CSS.highlights.set(nombre, new Highlight(...rangos));
   }
-  informe.append(crear('h3', 'Señales de redacción tipo IA'), crear('b', res.ia.nivel),
-    crear('p', 'Orientativo: son reglas de estilo, no un detector. No predice el resultado de Compilatio.', 'nota'));
+  informe.append(crear('h3', 'Estilo de redacción'), crear('b', res.ia.nivel),
+    crear('p', 'Sirve para pulir la redacción. NO detecta texto de IA: en pruebas en español estas reglas no lo distinguieron.', 'nota'));
   const uli = crear('ul');
   for (const t of res.ia.restos) uli.append(crear('li', `Resto de asistente: «${t.texto}»`, 'hallazgo sin_atribuir'));
   for (const t of res.ia.globales) uli.append(crear('li', t));

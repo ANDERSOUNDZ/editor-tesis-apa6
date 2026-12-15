@@ -61,6 +61,10 @@ aside li button { font-size: 12px; margin: 4px 4px 0 0; }
 aside li.hallazgo { cursor: pointer; border-left: 4px solid #e5a50a; }
 aside li.hallazgo.sin_atribuir, aside li.hallazgo.faltan_comillas { border-left-color: #c01c28; }
 aside li.hallazgo.correcta { border-left-color: #26a269; }
+.veredicto { font-size: 12px; margin-top: 4px; }
+.veredicto.bien { color: #1b7a43; }
+.veredicto.duda { color: #8a5d00; }
+.veredicto.mal { color: #c01c28; }
 ::highlight(parafrasis) { background: #cfe0ff; }
 ::highlight(mal) { background: #ffc9c9; }
 ::highlight(revisar) { background: #ffe8a3; }

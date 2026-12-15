@@ -4,9 +4,11 @@ import zipfile
 from xml.etree import ElementTree
 
 import documento
+import ocr
 import parafrasis
 import senales
 import similitud
+import verificar
 import web
 
 FUENTE = [{"nombre": "f.txt", "texto": "La evaluación formativa permite mejorar el aprendizaje de los estudiantes universitarios."}]
@@ -94,6 +96,35 @@ class Senales(unittest.TestCase):
         self.assertEqual(senales.senales_ia([p("Medimos 40 alumnos en Lima.")])["restos"], [])
         self.assertEqual(senales.alteraciones([p("El α de Cronbach fue 0,8.")]), [])
         self.assertEqual(len(senales.alteraciones([p("ca\u200bsa y c\u043esa")])), 2)
+
+
+class Referencias(unittest.TestCase):
+    REF = {"autores": ["García López, M."], "anio": "2015", "titulo": "La evaluación formativa en la universidad"}
+
+    def obra(self, **cambios):
+        return {"titulo": "La evaluación formativa en la universidad: un estudio", "autores": ["María García López"],
+                "anio": 2015, "url": "u", "catalogo": "X", **cambios}
+
+    def test_veredictos(self):
+        self.assertEqual(verificar.comparar(self.REF, [self.obra()])["estado"], "encontrada")
+        self.assertEqual(verificar.comparar(self.REF, [self.obra(anio=2001)])["estado"], "datos_distintos")
+        self.assertEqual(verificar.comparar(self.REF, [self.obra(autores=["Juan Pérez"])])["estado"], "datos_distintos")
+        self.assertIsNone(verificar.comparar(self.REF, [self.obra(titulo="Química de la biomasa")]))
+
+
+class PdfEscaneado(unittest.TestCase):
+    def test_ocr(self):
+        try:
+            from PIL import Image, ImageDraw, ImageFont
+            fuente = ImageFont.truetype("arial.ttf", 48)
+            self.assertIsNotNone(ocr._motor())
+        except Exception:
+            self.skipTest("OCR de Windows no disponible")
+        hoja = Image.new("RGB", (1700, 500), "white")
+        ImageDraw.Draw(hoja).text((80, 200), "La evaluación formativa mejora el aprendizaje", "black", fuente)
+        datos = io.BytesIO()
+        hoja.save(datos, "PDF", resolution=150)
+        self.assertIn("formativa mejora el aprendizaje", documento.extraer("e.pdf", datos.getvalue()))
 
 
 class Documento(unittest.TestCase):

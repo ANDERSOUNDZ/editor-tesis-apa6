@@ -15,6 +15,7 @@ import documento
 import parafrasis
 import senales
 import similitud
+import verificar
 import web
 
 RAIZ = Path(__file__).parent
@@ -93,7 +94,7 @@ class Manejador(BaseHTTPRequestHandler):
             return self.responder(413, {"error": "Archivo demasiado grande"})
         try:
             d = json.loads(self.rfile.read(largo))
-            if self.path in ("/api/revisar", "/api/web"):  # lentos; no deben frenar el guardado
+            if self.path in ("/api/revisar", "/api/web", "/api/referencia"):  # lentos; no deben frenar el guardado
                 self.atender(d)
             else:
                 with candado:
@@ -115,6 +116,8 @@ class Manejador(BaseHTTPRequestHandler):
             res["ia"] = senales.senales_ia(d["bloques"])
             res["alteraciones"] = senales.alteraciones(d["bloques"])
             return self.responder(200, res)
+        if self.path == "/api/referencia":
+            return self.responder(200, verificar.verificar(d["ref"]))
         if self.path == "/api/web":
             nuevas, errores = web.buscar(d["frases"])
             with candado:
